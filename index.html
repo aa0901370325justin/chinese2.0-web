@@ -3327,6 +3327,10 @@
       if (typeof updateCloudSyncUI === 'function') updateCloudSyncUI();
       const wSub = document.getElementById('welcome-submit-btn');
       if (wSub && typeof welcomeAuthMode !== 'undefined') wSub.textContent = welcomeAuthMode === 'signin' ? t('welcomeSubmitSignin') : t('welcomeSubmit');
+      const stLbl = document.getElementById('sent-trans-label');
+      const stBtn = document.getElementById('sent-use-zh-btn');
+      if (stLbl && typeof lastSentTransKind !== 'undefined' && lastSentTransKind) stLbl.textContent = lastSentTransKind === 'pack' ? t('sentTransFromPack') : t('sentTransFromApi');
+      if (stBtn) stBtn.textContent = t('sentUseZhBtn');
       if (typeof renderStrokeWordBar === 'function') renderStrokeWordBar();
       if (typeof updateStrokeCharMeta === 'function' && currentStrokeChar) updateStrokeCharMeta(currentStrokeChar);
       if (typeof applyAudioSettingsUI === 'function') applyAudioSettingsUI();
@@ -4907,6 +4911,7 @@
     // ---------- TAB 4: Sentence Analyzer ----------
     let lastAnalyzedZh = '';
     let sentTransToken = 0;
+    let lastSentTransKind = ''; // 'pack' | 'api' | ''
 
     function renderSentenceAnalysis(zhText) {
       const fullBox = document.getElementById('sentence-full-pinyin');
@@ -4918,6 +4923,16 @@
         return;
       }
       const arr = pinyinPro.pinyin(zhText, { type: 'array', toneType: 'symbol' });
+      const chars = Array.from(zhText);
+      const NEUTRAL_PARTICLE_MAP = { '嗎': 'ma', '呢': 'ne', '吧': 'ba', '嘛': 'ma', '啦': 'la', '啊': 'a', '喔': 'o', '哦': 'o' };
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const nextCh = chars[i + 1] || '';
+        const atClauseEnd = !nextCh || /[？?！!。，,、；;：:\s]/.test(nextCh);
+        if (NEUTRAL_PARTICLE_MAP[ch] && (atClauseEnd || ch === '嗎')) {
+          arr[i] = NEUTRAL_PARTICLE_MAP[ch];
+        }
+      }
       fullBox.innerHTML = colorizePinyinHtml(arr.filter(p => /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(p)).join(' '));
       rubyBox.innerHTML = Array.from(zhText).map((ch, i) => {
         if (!/\p{Script=Han}/u.test(ch)) return `<span class="self-end text-xl font-tc text-stone-400 px-0.5">${esc(ch)}</span>`;
@@ -4935,24 +4950,30 @@
     }
 
     function findScenarioMatchByEnglish(query) {
-      const q = query.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      const q = query.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
       if (!q || typeof scenarioPacks === 'undefined') return null;
-      const qWords = new Set(q.split(/\s+/).filter(w => w.length > 1));
+      const STOP = new Set(['a', 'an', 'the', 'hi', 'hey', 'hello', 'please', 'excuse', 'me', 'i', 'im', 'you', 'youre', 'your', 'is', 'are', 'am', 'do', 'does', 'to', 'in', 'on', 'at', 'of', 'for', 'it', 'this', 'that', 'can', 'could', 'would', 'will', 'my']);
+      const qAll = q.split(/\s+/).filter(Boolean);
+      const qContent = qAll.filter(w => !STOP.has(w));
+      const qSet = new Set(qAll);
       let best = null, bestScore = 0;
       for (const p of scenarioPacks) {
         for (const it of (p.items || [])) {
-          const enClean = String(it.en || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+          const enClean = String(it.en || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
           if (!enClean) continue;
           if (enClean === q) return it;
-          if (enClean.includes(q) && q.length >= 6) return it;
-          const eWords = enClean.split(/\s+/).filter(w => w.length > 1);
-          if (!eWords.length || !qWords.size) continue;
-          const hit = eWords.filter(w => qWords.has(w)).length;
-          const score = hit / Math.max(eWords.length, qWords.size);
+          const eAll = enClean.split(/\s+/).filter(Boolean);
+          const eContent = eAll.filter(w => !STOP.has(w));
+          const eSet = new Set(eAll);
+          // Every content word in the query must exist in the scenario sentence (prevents "how old are you" matching "Hi! How are you?")
+          if (qContent.length > 0 && qContent.some(w => !eSet.has(w))) continue;
+          if (eContent.length > 0 && eContent.some(w => !qSet.has(w))) continue;
+          const hit = eAll.filter(w => qSet.has(w)).length;
+          const score = hit / Math.max(eAll.length, qAll.length);
           if (score > bestScore) { bestScore = score; best = it; }
         }
       }
-      return bestScore >= 0.72 ? best : null;
+      return bestScore >= 0.85 ? best : null;
     }
 
     async function analyzeSentence() {
@@ -4972,6 +4993,7 @@
       const isEnglish = !hasHan && /[a-zA-Z]{2,}/.test(text);
 
       if (!isEnglish) {
+        lastSentTransKind = '';
         if (noteBox) noteBox.classList.add('hidden');
         renderSentenceAnalysis(text);
         return;
@@ -4981,9 +5003,10 @@
       const packHit = findScenarioMatchByEnglish(text);
       if (packHit && packHit.zh) {
         const zh = fmtScript(packHit.zh);
+        lastSentTransKind = 'pack';
         if (noteBox) {
           noteBox.classList.remove('hidden');
-          noteBox.innerHTML = `<span><strong>${esc(t('sentTransFromPack'))}</strong> ${esc(zh)}</span><button type="button" id="sent-use-zh-btn" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-900 text-xs font-semibold">${esc(t('sentUseZhBtn'))}</button>`;
+          noteBox.innerHTML = `<span><strong id="sent-trans-label">${esc(t('sentTransFromPack'))}</strong> ${esc(zh)}</span><button type="button" id="sent-use-zh-btn" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-900 text-xs font-semibold">${esc(t('sentUseZhBtn'))}</button>`;
           document.getElementById('sent-use-zh-btn').addEventListener('click', () => {
             document.getElementById('sentence-input').value = zh;
             noteBox.classList.add('hidden');
@@ -5013,8 +5036,9 @@
         const rawZh = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : '';
         if (!rawZh || !/\p{Script=Han}/u.test(rawZh)) throw new Error('no-han');
         const zh = fmtScript(rawZh);
+        lastSentTransKind = 'api';
         if (noteBox) {
-          noteBox.innerHTML = `<span><strong>${esc(t('sentTransFromApi'))}</strong> ${esc(zh)}</span><button type="button" id="sent-use-zh-btn" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-900 text-xs font-semibold">${esc(t('sentUseZhBtn'))}</button>`;
+          noteBox.innerHTML = `<span><strong id="sent-trans-label">${esc(t('sentTransFromApi'))}</strong> ${esc(zh)}</span><button type="button" id="sent-use-zh-btn" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-900 text-xs font-semibold">${esc(t('sentUseZhBtn'))}</button>`;
           document.getElementById('sent-use-zh-btn').addEventListener('click', () => {
             document.getElementById('sentence-input').value = zh;
             noteBox.classList.add('hidden');
@@ -8059,6 +8083,26 @@ Examples: ${exText}` : ''}`;
       }
     });
 
+    function formatAiMarkdown(raw) {
+      const safe = esc(String(raw || ''));
+      const lines = safe.split(/\r?\n/);
+      return lines.map(line => {
+        const tLine = line.trim();
+        if (!tLine) return '<div class="h-1.5"></div>';
+        let html = line
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-stone-900">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-stone-100 text-[11px] font-mono">$1</code>');
+        const bulletMatch = tLine.match(/^(?:\*|-)\s+(.+)$/);
+        if (bulletMatch) {
+          const itemHtml = bulletMatch[1]
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-stone-900">$1</strong>')
+            .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-stone-100 text-[11px] font-mono">$1</code>');
+          return `<div class="flex items-start gap-1.5 pl-1"><span class="text-indigo-500 font-bold leading-5">•</span><span class="flex-1">${itemHtml}</span></div>`;
+        }
+        return `<div>${html}</div>`;
+      }).join('');
+    }
+
     // Sentence Analyzer AI Grammar Explanation button
     document.getElementById('sentence-ai-btn').addEventListener('click', async () => {
       SoundFX.tap();
@@ -8098,9 +8142,9 @@ Sentence: ${targetZh}`
           maxTokens: 500,
           temperature: 0.3,
           cacheKey,
-          onChunk: (txt) => { if (bodyEl) bodyEl.textContent = txt; }
+          onChunk: (txt) => { if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(txt); }
         });
-        if (bodyEl) bodyEl.textContent = res.text;
+        if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(res.text);
         if (badgeEl) badgeEl.textContent = `AI${res.cached ? ' · cache' : ` · ${res.ms} ms`}`;
       } catch (err) {
         box.textContent = `⚠ ${err.message || t('setAiErrCors')}`;
@@ -8150,9 +8194,9 @@ Sentence: ${targetZh}`
           maxTokens: 450,
           temperature: 0.2,
           cacheKey,
-          onChunk: (txt) => { if (bodyEl) bodyEl.textContent = txt; }
+          onChunk: (txt) => { if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(txt); }
         });
-        if (bodyEl) bodyEl.textContent = res.text;
+        if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(res.text);
         if (badgeEl) badgeEl.textContent = `AI${res.cached ? ' · cache' : ` · ${res.ms} ms`}`;
       } catch (err) {
         box.textContent = `⚠ ${err.message || t('setAiErrCors')}`;
