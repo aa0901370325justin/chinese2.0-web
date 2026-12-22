@@ -583,6 +583,8 @@
     html[data-theme="dark"] #cloud-last-sync { color: #a8a29e !important; }
     html[data-theme="dark"] #cloud-autosync-chk + span { color: #e7e5e4 !important; }
     html[data-theme="dark"] #cloud-unconfigured-box { background-color: #33270d !important; border-color: #78551a !important; color: #fde68a !important; }
+    html[data-theme="dark"] #welcome-mode-tabs { background-color: #292524 !important; }
+    html[data-theme="dark"] #welcome-mode-tabs button.bg-white { background-color: #44403c !important; color: #fde68a !important; }
     html[data-theme="dark"] #cloud-pull-btn,
     html[data-theme="dark"] #cloud-signup-btn { background-color: #1c1917 !important; border-color: #38bdf8 !important; color: #bae6fd !important; }
   </style>
@@ -1746,58 +1748,81 @@
     </div>
   </div>
 
-  <!-- First-Visit Onboarding / Registration Modal -->
-  <div id="welcome-modal" class="hidden fixed inset-0 z-[70] bg-stone-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
-      <div class="px-6 pt-5 pb-4 bg-gradient-to-br from-red-900 via-red-800 to-amber-800 text-white flex items-start justify-between gap-3">
+  <!-- First-Visit Onboarding / Cloud Registration Modal -->
+  <div id="welcome-modal" class="hidden fixed inset-0 z-[70] bg-stone-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 pt-5 pb-4 bg-gradient-to-br from-red-900 via-red-800 to-amber-800 text-white flex items-start justify-between gap-3 shrink-0">
         <div>
           <div class="inline-flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-serif-tc font-bold text-lg">華</span>
             <h2 data-i18n="welcomeTitle" class="text-lg font-bold tracking-tight">歡迎來到台灣華語學習網</h2>
           </div>
-          <p data-i18n="welcomeSub" class="text-xs text-red-100/90 mt-1.5 leading-relaxed">建立本地帳號，幫你記錄單字本複習進度、資源收藏與每日學習目標。</p>
+          <p data-i18n="welcomeSub" class="text-xs text-red-100/90 mt-1.5 leading-relaxed">註冊免費帳號，雲端保存單字本、學習進度、自訂情境包與個人設定，換裝置登入就能同步。</p>
         </div>
         <button id="welcome-lang-btn" type="button" class="pressable shrink-0 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white whitespace-nowrap">🌐 EN</button>
       </div>
 
-      <form id="welcome-form" class="p-6 space-y-4">
-        <div>
-          <label for="welcome-name" data-i18n="welcomeNameLabel" class="block text-xs font-semibold text-stone-700 mb-1.5">你的暱稱</label>
-          <input id="welcome-name" type="text" maxlength="24" required data-i18n-placeholder="welcomeNamePh" placeholder="例如：Alex / 小明" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-800/20 text-sm" />
+      <form id="welcome-form" class="p-5 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
+        <!-- Mode Switcher: Sign Up / Sign In -->
+        <div id="welcome-mode-tabs" class="grid grid-cols-2 gap-1 bg-stone-100 p-1 rounded-xl">
+          <button id="welcome-tab-signup" type="button" data-mode="signup" data-i18n="welcomeTabSignup" class="min-h-[34px] rounded-lg text-xs font-bold transition bg-white text-red-900 shadow-sm">註冊新帳號</button>
+          <button id="welcome-tab-signin" type="button" data-mode="signin" data-i18n="welcomeTabSignin" class="min-h-[34px] rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900">登入既有帳號</button>
         </div>
 
-        <div>
-          <div data-i18n="welcomeAvatarLabel" class="text-xs font-semibold text-stone-700 mb-1.5">選擇頭像</div>
-          <div id="welcome-avatars" class="flex flex-wrap gap-2">
-            <button type="button" data-av="🧋" class="w-10 h-10 rounded-xl border-2 border-red-800 bg-red-50 text-lg flex items-center justify-center">🧋</button>
-            <button type="button" data-av="🐼" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🐼</button>
-            <button type="button" data-av="🐉" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🐉</button>
-            <button type="button" data-av="🍵" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🍵</button>
-            <button type="button" data-av="🏮" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🏮</button>
-            <button type="button" data-av="📚" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">📚</button>
+        <!-- Cloud Email & Password -->
+        <div id="welcome-cloud-fields" class="space-y-2.5">
+          <div>
+            <label for="welcome-email" data-i18n="welcomeEmailLabel" class="block text-xs font-semibold text-stone-700 mb-1">Email 電子郵件</label>
+            <input id="welcome-email" type="email" autocomplete="email" data-i18n-placeholder="welcomeEmailPh" placeholder="you@example.com" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-800/20 text-sm" />
+          </div>
+          <div>
+            <label for="welcome-password" data-i18n="welcomePasswordLabel" class="block text-xs font-semibold text-stone-700 mb-1">密碼（至少 6 碼）</label>
+            <input id="welcome-password" type="password" autocomplete="new-password" minlength="6" data-i18n-placeholder="welcomePasswordPh" placeholder="請設定至少 6 位字元密碼" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-800/20 text-sm" />
           </div>
         </div>
 
-        <div>
-          <div data-i18n="welcomeGoalLabel" class="text-xs font-semibold text-stone-700 mb-1.5">每日複習目標</div>
-          <div id="welcome-goals" class="grid grid-cols-3 gap-2">
-            <button type="button" data-goal="5" class="min-h-[38px] rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">5 / day</button>
-            <button type="button" data-goal="10" class="min-h-[38px] rounded-xl border-2 border-red-800 bg-red-50 text-xs font-semibold text-red-900">10 / day</button>
-            <button type="button" data-goal="20" class="min-h-[38px] rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">20 / day</button>
+        <!-- Profile Fields (shown in Sign Up mode) -->
+        <div id="welcome-profile-fields" class="space-y-3">
+          <div>
+            <label for="welcome-name" data-i18n="welcomeNameLabel" class="block text-xs font-semibold text-stone-700 mb-1">你的暱稱</label>
+            <input id="welcome-name" type="text" maxlength="24" data-i18n-placeholder="welcomeNamePh" placeholder="例如：Alex / 小明" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-800/20 text-sm" />
+          </div>
+
+          <div>
+            <div data-i18n="welcomeAvatarLabel" class="text-xs font-semibold text-stone-700 mb-1.5">選擇頭像</div>
+            <div id="welcome-avatars" class="flex flex-wrap gap-2">
+              <button type="button" data-av="🧋" class="w-10 h-10 rounded-xl border-2 border-red-800 bg-red-50 text-lg flex items-center justify-center">🧋</button>
+              <button type="button" data-av="🐼" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🐼</button>
+              <button type="button" data-av="🐉" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🐉</button>
+              <button type="button" data-av="🍵" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🍵</button>
+              <button type="button" data-av="🏮" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">🏮</button>
+              <button type="button" data-av="📚" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-lg flex items-center justify-center">📚</button>
+            </div>
+          </div>
+
+          <div>
+            <div data-i18n="welcomeGoalLabel" class="text-xs font-semibold text-stone-700 mb-1.5">每日複習目標</div>
+            <div id="welcome-goals" class="grid grid-cols-3 gap-2">
+              <button type="button" data-goal="5" class="min-h-[36px] rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">5 / day</button>
+              <button type="button" data-goal="10" class="min-h-[36px] rounded-xl border-2 border-red-800 bg-red-50 text-xs font-semibold text-red-900">10 / day</button>
+              <button type="button" data-goal="20" class="min-h-[36px] rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">20 / day</button>
+            </div>
           </div>
         </div>
+
+        <div id="welcome-auth-msg" class="hidden p-2.5 rounded-xl border text-xs leading-relaxed"></div>
 
         <p data-i18n="welcomeLocalNote" class="text-[11px] text-stone-500 leading-relaxed bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
-          進度僅儲存在此瀏覽器中，無需密碼；你隨時可在右上角「帳號管理」匯出或匯入 JSON 備份。
+          登入後會自動記住狀態並同步文字學習資料至雲端；BYOK AI API Key 與本機上傳的 PDF／圖片檔不會上傳。
         </p>
 
-        <div class="space-y-2 pt-1">
-          <button type="submit" data-i18n="welcomeSubmit" class="pressable w-full min-h-[44px] rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-bold shadow-sm transition">建立帳號並開始學習</button>
-          <button id="welcome-guest-btn" type="button" data-i18n="welcomeGuest" class="pressable w-full min-h-[40px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">先以訪客體驗</button>
+        <div class="space-y-2 pt-0.5">
+          <button id="welcome-submit-btn" type="submit" data-i18n="welcomeSubmit" class="pressable w-full min-h-[44px] rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-bold shadow-sm transition">註冊帳號並開始學習</button>
+          <button id="welcome-guest-btn" type="button" data-i18n="welcomeGuest" class="pressable w-full min-h-[38px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">先以訪客體驗（僅存本機）</button>
         </div>
 
-        <div class="text-center pt-1">
-          <button id="welcome-import-btn" type="button" data-i18n="welcomeImport" class="text-xs font-medium text-red-800 hover:underline">已有備份檔？匯入 JSON 還原帳號</button>
+        <div class="text-center pt-0.5">
+          <button id="welcome-import-btn" type="button" data-i18n="welcomeImport" class="text-xs font-medium text-red-800 hover:underline">已有本機備份檔？匯入 JSON 還原帳號</button>
         </div>
       </form>
     </div>
@@ -2201,14 +2226,26 @@
         strokeWordProgress: '練習詞',
         copybookTitle: '台灣華語練習字帖',
         welcomeTitle: '歡迎來到台灣華語學習網',
-        welcomeSub: '建立本地帳號，幫你記錄單字本複習進度、資源收藏與每日學習目標。',
+        welcomeSub: '註冊免費帳號，雲端保存單字本、學習進度、自訂情境包與個人設定，換裝置登入就能同步。',
+        welcomeTabSignup: '註冊新帳號',
+        welcomeTabSignin: '登入既有帳號',
+        welcomeEmailLabel: 'Email 電子郵件',
+        welcomeEmailPh: 'you@example.com',
+        welcomePasswordLabel: '密碼（至少 6 碼）',
+        welcomePasswordPh: '請設定至少 6 位字元密碼',
+        welcomeSubmitSignin: '登入並同步雲端資料',
+        welcomeProcessing: '處理中，請稍候…',
+        welcomeErrEmailPw: '請輸入有效的 Email 與至少 6 碼密碼。',
+        welcomeErrNickname: '請先輸入你的暱稱。',
+        welcomeSignedInToast: '歡迎回來！已登入並同步雲端資料。',
+        welcomeSignUpConfirmToast: '帳號已建立！若需要驗證信箱，請先前往信箱點擊確認連結後再登入。',
         welcomeNameLabel: '你的暱稱',
         welcomeNamePh: '例如：Alex / 小明',
         welcomeAvatarLabel: '選擇頭像',
         welcomeGoalLabel: '每日複習目標',
-        welcomeLocalNote: '進度僅儲存在此瀏覽器中，無需密碼；你隨時可在右上角「帳號管理」匯出或匯入 JSON 備份。',
+        welcomeLocalNote: '登入後會自動記住狀態並同步文字學習資料至雲端；BYOK AI API Key 與本機上傳的 PDF／圖片檔不會上傳。',
         welcomeSubmit: '建立帳號並開始學習',
-        welcomeGuest: '先以訪客體驗',
+        welcomeGuest: '先以訪客體驗（僅存本機）',
         welcomeImport: '已有備份檔？匯入 JSON 還原帳號',
         welcomeCreatedToast: '帳號建立完成，開始學習吧！',
         settingsBtn: '⚙️ 設定',
@@ -2297,12 +2334,12 @@
         setGuideBadge: '隨時可重新查看',
         guideTitle: '📖 使用說明與注意事項',
         guideSubtitle: '開始學習前，花 30 秒了解本網站的資料、語音與實用技巧。',
-        guideSec1Title: '🔒 隱私與本機資料',
-        guideSec1Item1: '無後端伺服器、不追蹤個資：你的暱稱、單字本、進度與自訂背景圖都只存在這台裝置的瀏覽器裡，不會上傳至任何雲端。',
-        guideSec1Item2: '換裝置請手動備份：沒有帳號自動同步功能；清除瀏覽器快取或更換裝置前，請先到「設定 → 資料與重設」匯出 JSON 備份檔，再到新裝置匯入。',
+        guideSec1Title: '☁️ 雲端帳號與隱私安全',
+        guideSec1Item1: '免費雲端同步（Supabase）：註冊並登入後，瀏覽器會自動記住登入狀態；單字本、學習進度、自訂情境包、YouTube 連結、書籤與外觀設定都會同步到你的專屬雲端空間，換裝置登入就能接續學習。',
+        guideSec1Item2: '訪客模式與 JSON 備份：不登入也能完整使用，但資料僅保存在此瀏覽器；你隨時可到「設定 → 資料與重置」匯出或匯入 JSON 備份檔，或啟用背景自動同步。',
         guideSec1Item3: '重置不可復原：點擊「重置所有紀錄」會永久清空未備份的單字本、學習進度與自訂情境句。',
-        guideSec1Item4: '本機檔案保存條件：若將 HTML 檔案放在電腦本機開啟，請固定使用同一個瀏覽器、不要搬動資料夾或改檔名，且避免使用無痕視窗或清除快取，過幾天再打開紀錄就會還在。',
-        guideSec1Item5: '選配 AI API Key 安全：若你在「設定 → AI 助教」填入自己的 API Key，它僅儲存在本機瀏覽器且不會包含在 JSON 備份中；請勿在公用電腦填入。',
+        guideSec1Item4: '影音書籍庫 PDF／圖片：為節省雲端容量，上傳的 PDF 與圖片檔僅保存在本機瀏覽器（IndexedDB），不會上傳至雲端；YouTube 連結與書籤則會同步。',
+        guideSec1Item5: '選配 AI API Key 安全：你在「設定 → AI 助教」填入的個人 API Key 只留在這台裝置的本機瀏覽器，絕不會上傳雲端或放進 JSON 備份；請勿在公用電腦填寫。',
         setTabAi: 'AI 助教',
         setAiPrivacy: '🔒 選配功能：API Key 只儲存在這台裝置的瀏覽器本機，匯出 JSON 備份時不會包含金鑰。請勿在公用電腦填寫。未填寫時仍可免費使用萌典與 MyMemory 翻譯。',
         setAiProviderLabel: 'AI 服務供應商',
@@ -2400,9 +2437,9 @@
         guideSec2Item1: '推薦電腦版 Microsoft Edge（連網）：免安裝任何程式，就能直接享有最自然的台灣腔神經語音（HsiaoChen / YunJhe / HsiaoYu）。',
         guideSec2Item2: '離線與手機差異：斷網或使用手機瀏覽器（iOS / Android）時，會改用系統內建或備援語音；若想更換聲音，可到「設定 → 音訊」切換。',
         guideSec2Item3: '沒聲音怎麼辦：iPhone / iPad 若開啟側邊靜音鍵可能聽不到聲音；第一次使用需先點擊畫面按鈕才會解鎖音訊播放權限。',
-        guideSec3Title: '🔤 英文輸入與機器翻譯',
+        guideSec3Title: '🔤 英文輸入與 AI 助教（選配）',
         guideSec3Item1: '可直接輸入英文查詢：字詞查詢、筆順練習、句子解析與單字本都支援直接打英文，系統會自動找出中文候選詞或即時翻成繁體中文（需連網）。',
-        guideSec3Item2: '機器翻譯僅供參考：句子解析的英文轉繁中採用免費 MyMemory API，適合快速理解語意；道地的台灣說法建議以「情境句包」的例句為準。',
+        guideSec3Item2: 'AI 助教與免費備援：未填寫 API Key 時仍可使用免費 MyMemory 翻譯；填入 Gemini 或 OpenAI 相容 Key 後，即可解鎖即時文法解析、句子批改、文化備註翻譯與 AI 生成情境句包。',
         guideSec4Title: '🌐 連網、離線與異常排錯',
         guideSec4Item1: '可離線內容：內建的 280 句台灣情境句包與注音表可離線瀏覽；已查詢過的辭典與詞庫資料也會自動快取在本機。',
         guideSec4Item2: '需連網內容：萌典辭典、HSK 詞庫、筆順動畫、英文翻譯與 YouTube 影片首次載入需要網路連線。',
@@ -2411,10 +2448,10 @@
         guideSec5Item1: '台灣用語為主、支援繁簡切換：情境句包收錄台灣生活用語（如手搖飲、捷運、超商取貨）；右上角可一鍵切換繁體／簡體顯示。',
         guideSec5Item2: '英文模式辭典收合：萌典原始資料為教育部繁體中文釋義；切換為英文介面時，會優先顯示英文詞義與詞性，中文詳細釋義會自動收合在下方。',
         guideSec5Item3: '文化備註語言：280 句情境句包內的「文化備註」目前為中文說明，需要時可搭配句子解析或翻譯工具閱讀。',
-        guideSec6Title: '🛠️ 學習工具與介面自訂',
-        guideSec6Item1: '資源庫影片播放：採用「點擊才載入」以節省流量；少數 YouTube 影片若無法內嵌播放，直接點連結到 YouTube 開啟即可。',
+        guideSec6Title: '🛠️ 特色功能與實用工具',
+        guideSec6Item1: '綜合練習與影音書籍庫：上方新增「綜合練習」支援選擇／聽力／配對／填空／組句與無限連勝；「影音書籍庫」可獨立管理上傳的 PDF、圖片與 YouTube 學習影片。',
         guideSec6Item2: '列印 A4 描寫字帖：筆順與注音頁支援列印 A4 字帖，列印設定中記得勾選「背景圖形（Background graphics）」，田字格／米字格才會完整印出。',
-        guideSec6Item3: '注音練習模式：注音符號無漢語筆順動畫資料，點選練習時會自動切換成「自由臨摹」畫布供手寫描紅。',
+        guideSec6Item3: '注音學習表與練習：注音符號已校正為標準一聲發音（少數無常見一聲漢字者除外）；點選練習會自動切換成「自由臨摹」手寫描紅。',
         guideSec6Item4: '個人化外觀設定：右上角可切換雙語介面、音效與全螢幕；「設定 → 外觀」提供字體縮放（90%–125%）、四種主題（含深色模式）與背景圖透明度調整。',
         guideReopenHint: '💡 若之後還想查看這份說明，隨時可以到「設定」頁面點選「📖 使用說明與注意事項」。',
         guideAckBtn: '我已明白',
@@ -2989,14 +3026,26 @@
         strokeWordProgress: 'Word',
         copybookTitle: 'Chinese Writing Copybook',
         welcomeTitle: 'Welcome to Learn Traditional Chinese',
-        welcomeSub: 'Create a local profile to save your vocabulary notebook, resource progress, and daily review goal.',
+        welcomeSub: 'Create a free account to back up your notebook, progress, custom scenario packs, and preferences in the cloud across devices.',
+        welcomeTabSignup: 'Create Account',
+        welcomeTabSignin: 'Sign In',
+        welcomeEmailLabel: 'Email Address',
+        welcomeEmailPh: 'you@example.com',
+        welcomePasswordLabel: 'Password (min 6 characters)',
+        welcomePasswordPh: 'Enter at least 6 characters',
+        welcomeSubmitSignin: 'Sign In & Sync Data',
+        welcomeProcessing: 'Processing…',
+        welcomeErrEmailPw: 'Please enter a valid email and a password of at least 6 characters.',
+        welcomeErrNickname: 'Please enter your nickname first.',
+        welcomeSignedInToast: 'Welcome back! Signed in and synced your cloud data.',
+        welcomeSignUpConfirmToast: 'Account created! If email confirmation is required, check your inbox before signing in.',
         welcomeNameLabel: 'Your Name',
         welcomeNamePh: 'e.g. Alex',
         welcomeAvatarLabel: 'Pick an Avatar',
         welcomeGoalLabel: 'Daily Review Goal',
-        welcomeLocalNote: 'Saved locally in your browser with no password required. You can export or import a JSON backup anytime from the Account menu.',
+        welcomeLocalNote: 'Once signed in, your browser stays signed in and syncs text learning data to the cloud. Personal AI API keys and local PDF/image files are never uploaded.',
         welcomeSubmit: 'Create Profile & Start Learning',
-        welcomeGuest: 'Continue as Guest',
+        welcomeGuest: 'Continue as Guest (local only)',
         welcomeImport: 'Already have a backup? Import JSON',
         welcomeCreatedToast: 'Profile created — happy learning!',
         settingsBtn: '⚙️ Settings',
@@ -3085,12 +3134,12 @@
         setGuideBadge: 'Reopen anytime',
         guideTitle: '📖 Guide & Important Notices',
         guideSubtitle: 'Take 30 seconds to learn how data, audio, and tools work on this site.',
-        guideSec1Title: '🔒 Privacy & Local Data',
-        guideSec1Item1: 'No server, no tracking: Your nickname, notebook, progress, and custom background are stored strictly in this browser and never uploaded.',
-        guideSec1Item2: 'Manual backup for new devices: There is no cloud sync. Before clearing browser data or switching devices, export a JSON backup in Settings → Data & Reset and import it later.',
+        guideSec1Title: '☁️ Cloud Accounts & Privacy',
+        guideSec1Item1: 'Free cloud sync (Supabase): After signing up and logging in, your browser remembers your session and syncs your notebook, progress, custom scenario packs, YouTube links, bookmarks, and preferences across devices.',
+        guideSec1Item2: 'Guest mode & JSON backups: You can also use everything without signing in (stored locally only), export/import JSON backups anytime in Settings → Data & Reset, or toggle background auto-sync.',
         guideSec1Item3: 'Resets are permanent: Choosing "Reset All Data" permanently clears unbacked-up words, progress, and custom scenario packs.',
-        guideSec1Item4: 'Keeping local data intact: When opening this HTML file locally, keep using the same browser, avoid moving or renaming the file, and avoid incognito/private windows or clearing cache so your saved progress remains when you return.',
-        guideSec1Item5: 'Optional AI API key safety: If you add your own API key in Settings → AI Tutor, it stays strictly in this browser and is excluded from JSON backups. Do not enter it on shared computers.',
+        guideSec1Item4: 'Media & Books PDF/Image files: To save cloud space, uploaded PDFs and images stay strictly in your local browser storage (IndexedDB) and are not uploaded; YouTube links and bookmarks do sync.',
+        guideSec1Item5: 'Optional AI API key safety: Any personal API key added in Settings → AI Tutor stays strictly in this browser—it is never uploaded to the cloud or included in JSON backups. Do not enter it on shared computers.',
         setTabAi: 'AI Tutor',
         setAiPrivacy: '🔒 Optional: Your API key is stored strictly in this browser and excluded from JSON backups. Avoid entering it on shared computers. Moedict and MyMemory translation work free without a key.',
         setAiProviderLabel: 'AI Provider',
@@ -3188,9 +3237,9 @@
         guideSec2Item1: 'Best on desktop Microsoft Edge (online): Unlock natural Taiwan Mandarin Neural voices (HsiaoChen / YunJhe / HsiaoYu) for free with zero installs.',
         guideSec2Item2: 'Offline & mobile differences: When offline or on phones (iOS / Android), your device or fallback voice is used. Change voices anytime in Settings → Audio.',
         guideSec2Item3: 'No sound? On iPhone / iPad, check the silent switch. Mobile browsers also require tapping a button once before audio can play.',
-        guideSec3Title: '🔤 English Input & Translation',
+        guideSec3Title: '🔤 English Input & Optional AI Tutor',
         guideSec3Item1: 'Type English directly: Dictionary, Strokes, Analyzer, and Notebook all accept English input and automatically find Chinese candidates or translate to Traditional Chinese (online).',
-        guideSec3Item2: 'Machine translation note: Sentence Analyzer uses the free MyMemory API (en → zh-TW) for quick reference. For natural Taiwan phrasing, refer to the Scenario Packs.',
+        guideSec3Item2: 'AI Tutor & free fallback: Without an API key, free MyMemory translation still works. Adding a Gemini or OpenAI-compatible key unlocks streaming grammar explanations, proofreading, note translation, and AI scenario pack generation.',
         guideSec4Title: '🌐 Online, Offline & Troubleshooting',
         guideSec4Item1: 'Available offline: The 280 built-in Taiwan scenario sentences and the Bopomofo chart work offline. Previously looked-up dictionary and vocab items are cached locally.',
         guideSec4Item2: 'Requires internet: Moedict dictionary, HSK lists, stroke animations, English translation, and YouTube videos need internet on first load.',
@@ -3199,10 +3248,10 @@
         guideSec5Item1: 'Taiwan usage & script toggle: Scenario packs focus on everyday Taiwan Mandarin (boba tea, MRT, convenience stores). Toggle Traditional/Simplified anytime at top right.',
         guideSec5Item2: 'Collapsed Chinese definitions: Moedict data is originally in Chinese. In English mode, English meanings and POS tags appear first, with MOE Chinese definitions collapsed below.',
         guideSec5Item3: 'Cultural notes language: The cultural notes in the 280 scenario items are currently written in Chinese—pair them with Analyzer or a translator if needed.',
-        guideSec6Title: '🛠️ Tools, Printing & Appearance',
-        guideSec6Item1: 'YouTube resource library: Videos load only when clicked to save data. If a video blocks embedding, click the external link to open it on YouTube.',
+        guideSec6Title: '🛠️ Key Modules & Study Tools',
+        guideSec6Item1: 'Practice Center & Media Books: Use the new Practice tab for dynamic quizzes (choice, listening, matching, cloze, scramble, endless streak), and Media & Books to manage PDFs, images, and YouTube links separately.',
         guideSec6Item2: 'Printing A4 copybooks: Stroke and Bopomofo tabs can print A4 practice sheets. Enable "Background graphics" in your print dialog so the grid lines print cleanly.',
-        guideSec6Item3: 'Bopomofo tracing mode: Zhuyin symbols do not have Hanzi stroke-order animations, so tracing automatically switches to Freehand mode.',
+        guideSec6Item3: 'Bopomofo chart & tracing: Audio playback is tuned to standard 1st-tone characters where available, and tracing automatically uses the Freehand canvas.',
         guideSec6Item4: 'Customize appearance: Switch language, sound, or fullscreen in the top bar. Settings → Appearance offers font scaling (90%–125%), 4 themes (including Dark mode), and background opacity.',
         guideReopenHint: '💡 Want to read this again later? Open Settings anytime and tap "📖 Guide & Notices".',
         guideAckBtn: 'Got it',
@@ -3276,6 +3325,8 @@
       if (typeof refreshScenariosI18n === 'function') refreshScenariosI18n();
       if (typeof refreshPracticeI18n === 'function') refreshPracticeI18n();
       if (typeof updateCloudSyncUI === 'function') updateCloudSyncUI();
+      const wSub = document.getElementById('welcome-submit-btn');
+      if (wSub && typeof welcomeAuthMode !== 'undefined') wSub.textContent = welcomeAuthMode === 'signin' ? t('welcomeSubmitSignin') : t('welcomeSubmit');
       if (typeof renderStrokeWordBar === 'function') renderStrokeWordBar();
       if (typeof updateStrokeCharMeta === 'function' && currentStrokeChar) updateStrokeCharMeta(currentStrokeChar);
       if (typeof applyAudioSettingsUI === 'function') applyAudioSettingsUI();
@@ -6888,6 +6939,45 @@
       return Object.keys(usersMap || {}).some(id => id !== 'guest');
     }
 
+    let welcomeAuthMode = 'signup';
+
+    function setWelcomeAuthMsg(text, kind = 'info') {
+      const el = document.getElementById('welcome-auth-msg');
+      if (!el) return;
+      if (!text) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-red-50', 'border-red-200', 'text-red-900', 'bg-sky-50', 'border-sky-200', 'text-sky-900');
+      if (kind === 'ok') el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      else if (kind === 'err') el.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+      else el.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+      el.textContent = text;
+    }
+
+    function setWelcomeMode(mode) {
+      welcomeAuthMode = mode === 'signin' ? 'signin' : 'signup';
+      const tabUp = document.getElementById('welcome-tab-signup');
+      const tabIn = document.getElementById('welcome-tab-signin');
+      const profileFields = document.getElementById('welcome-profile-fields');
+      const pwInput = document.getElementById('welcome-password');
+      const submitBtn = document.getElementById('welcome-submit-btn');
+      if (tabUp && tabIn) {
+        const isUp = welcomeAuthMode === 'signup';
+        tabUp.className = isUp
+          ? 'min-h-[34px] rounded-lg text-xs font-bold transition bg-white text-red-900 shadow-sm'
+          : 'min-h-[34px] rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900';
+        tabIn.className = !isUp
+          ? 'min-h-[34px] rounded-lg text-xs font-bold transition bg-white text-red-900 shadow-sm'
+          : 'min-h-[34px] rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900';
+      }
+      if (profileFields) profileFields.classList.toggle('hidden', welcomeAuthMode === 'signin');
+      if (pwInput) pwInput.autocomplete = welcomeAuthMode === 'signin' ? 'current-password' : 'new-password';
+      if (submitBtn) submitBtn.textContent = welcomeAuthMode === 'signin' ? t('welcomeSubmitSignin') : t('welcomeSubmit');
+      setWelcomeAuthMsg('');
+    }
+
     function maybeShowWelcomeModal() {
       const modal = document.getElementById('welcome-modal');
       if (!modal) return;
@@ -6896,6 +6986,7 @@
         const raw = localStorage.getItem('tw_mandarin_onboarding_done');
         skipped = raw === 'true' || raw === '1';
       } catch {}
+      setWelcomeMode('signup');
       if (!hasRegisteredAccount() && !skipped) {
         modal.classList.remove('hidden');
       } else {
@@ -6936,40 +7027,114 @@
       });
     });
 
-    document.getElementById('welcome-form').addEventListener('submit', e => {
+    document.getElementById('welcome-tab-signup').addEventListener('click', () => { SoundFX.tap(); setWelcomeMode('signup'); });
+    document.getElementById('welcome-tab-signin').addEventListener('click', () => { SoundFX.tap(); setWelcomeMode('signin'); });
+
+    document.getElementById('welcome-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const name = document.getElementById('welcome-name').value.trim();
-      if (!name) return;
-      ensureGuestExists();
-      const id = 'u_' + Date.now();
-      usersMap[id] = {
-        id,
-        name,
-        avatar: welcomeAvatar,
-        dailyGoal: welcomeGoal,
-        reviewedToday: 0,
-        lastReviewDate: todayStr(),
-        words: [],
-        libDone: [],
-        libSaved: [],
-        libCustom: []
-      };
-      activeUserId = id;
-      persistUsers();
-      try { localStorage.setItem('tw_mandarin_onboarding_done', 'true'); } catch {}
-      document.getElementById('welcome-modal').classList.add('hidden');
-      SoundFX.correct();
-      updateUserHeaderBtn();
-      renderNotebook();
-      renderLibrary();
-      showToast(t('welcomeCreatedToast'));
-      openGuideModal();
+      const email = (document.getElementById('welcome-email').value || '').trim();
+      const password = document.getElementById('welcome-password').value || '';
+      const name = (document.getElementById('welcome-name').value || '').trim();
+      const submitBtn = document.getElementById('welcome-submit-btn');
+      const client = (typeof getCloudClient === 'function') ? getCloudClient() : null;
+
+      if (welcomeAuthMode === 'signin') {
+        if (!email || password.length < 6) {
+          setWelcomeAuthMsg(t('welcomeErrEmailPw'), 'err');
+          return;
+        }
+        if (!client) {
+          setWelcomeAuthMsg(t('cloudUnconfiguredHint'), 'err');
+          return;
+        }
+        submitBtn.disabled = true;
+        setWelcomeAuthMsg(t('welcomeProcessing'), 'info');
+        try {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) { setWelcomeAuthMsg(`⚠ ${error.message}`, 'err'); return; }
+          cloudSessionUser = (data && data.user) || null;
+          safeSetStorage(CLOUD_AUTOSYNC_KEY, true);
+          if (typeof updateCloudSyncUI === 'function') updateCloudSyncUI();
+          if (typeof cloudPullBackup === 'function') await cloudPullBackup();
+          try { localStorage.setItem('tw_mandarin_onboarding_done', 'true'); } catch {}
+          document.getElementById('welcome-modal').classList.add('hidden');
+          SoundFX.correct();
+          showToast(t('welcomeSignedInToast'));
+        } catch (err) {
+          setWelcomeAuthMsg(`⚠ ${err.message || err}`, 'err');
+        } finally {
+          submitBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Sign Up mode
+      if (!email || password.length < 6) {
+        setWelcomeAuthMsg(t('welcomeErrEmailPw'), 'err');
+        return;
+      }
+      if (!name) {
+        setWelcomeAuthMsg(t('welcomeErrNickname'), 'err');
+        document.getElementById('welcome-name').focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      setWelcomeAuthMsg(t('welcomeProcessing'), 'info');
+      try {
+        if (client) {
+          const { data, error } = await client.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: name, avatar: welcomeAvatar } }
+          });
+          if (error) { setWelcomeAuthMsg(`⚠ ${error.message}`, 'err'); return; }
+          cloudSessionUser = (data && data.session && data.user) ? data.user : null;
+          if (!cloudSessionUser) {
+            setWelcomeAuthMsg(t('welcomeSignUpConfirmToast'), 'ok');
+            return;
+          }
+          safeSetStorage(CLOUD_AUTOSYNC_KEY, true);
+        }
+        ensureGuestExists();
+        const id = 'u_' + Date.now();
+        usersMap[id] = {
+          id,
+          name,
+          avatar: welcomeAvatar,
+          dailyGoal: welcomeGoal,
+          reviewedToday: 0,
+          lastReviewDate: todayStr(),
+          words: [],
+          libDone: [],
+          libSaved: [],
+          libCustom: []
+        };
+        activeUserId = id;
+        persistUsers();
+        if (cloudSessionUser && typeof cloudPushBackup === 'function') {
+          await cloudPushBackup(true);
+        }
+        if (typeof updateCloudSyncUI === 'function') updateCloudSyncUI();
+        try { localStorage.setItem('tw_mandarin_onboarding_done', 'true'); } catch {}
+        document.getElementById('welcome-modal').classList.add('hidden');
+        SoundFX.correct();
+        updateUserHeaderBtn();
+        renderNotebook();
+        renderLibrary();
+        showToast(t('welcomeCreatedToast'));
+        openGuideModal();
+      } catch (err) {
+        setWelcomeAuthMsg(`⚠ ${err.message || err}`, 'err');
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
 
     document.getElementById('welcome-guest-btn').addEventListener('click', () => {
       SoundFX.tap();
       try { localStorage.setItem('tw_mandarin_onboarding_done', 'true'); } catch {}
       document.getElementById('welcome-modal').classList.add('hidden');
+      if (!safeGetStorage('tw_mandarin_guide_seen', '')) openGuideModal();
     });
 
     document.getElementById('welcome-import-btn').addEventListener('click', () => {
