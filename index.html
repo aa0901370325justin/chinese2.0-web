@@ -605,7 +605,7 @@
               台灣華語學習網
             </h1>
             <p data-i18n="appSubtitle" class="text-[11px] sm:text-xs text-stone-500 truncate">
-              即時串接萌典、HSK 3.0 JSON、Hanzi Writer、pinyin-pro、OpenCC
+              台灣繁體與生活情境學習 · 內建注音、萌典與筆順
             </p>
           </div>
         </div>
@@ -737,7 +737,7 @@
       <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 data-i18n="vocabTitle" class="text-base sm:text-lg font-bold text-stone-900">外部開源分級詞庫（HSK 3.0 JSON）</h2>
+            <h2 data-i18n="vocabTitle" class="text-base sm:text-lg font-bold text-stone-900">分級參考詞庫（選用 HSK 對照）</h2>
             <p data-i18n="vocabDesc" class="text-xs sm:text-sm text-stone-500">
               即時載入 GitHub／jsDelivr 分級詞表，點擊卡片 3D 翻轉。
             </p>
@@ -778,7 +778,7 @@
       <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div class="flex items-center justify-between text-xs text-stone-500">
           <span data-i18n="fcHeader">3D 單字閃卡（點擊翻面）</span>
-          <span id="flashcard-counter" class="font-medium text-stone-700">0 / 0</span>
+          <span id="flashcard-counter" class="font-medium text-stone-700">—</span>
         </div>
 
         <div class="flip-scene max-w-xl mx-auto">
@@ -2178,7 +2178,7 @@
     const I18N = {
       zh: {
         appTitle: '台灣華語學習網',
-        appSubtitle: '即時串接萌典、HSK 3.0 JSON、Hanzi Writer、pinyin-pro、OpenCC',
+        appSubtitle: '台灣繁體與生活情境學習 · 內建注音、萌典與筆順',
         langBtn: '🌐 EN',
         soundOn: '🔔 音效開',
         soundOff: '🔇 靜音',
@@ -2198,8 +2198,8 @@
         savedTitle: '我的生字收藏（本機儲存）',
         clearBtn: '清空',
         noSaved: '尚未收藏任何詞彙，查詢後點擊「收藏」即可加入。',
-        vocabTitle: '外部開源分級詞庫（HSK 3.0 JSON）',
-        vocabDesc: '即時載入 GitHub／jsDelivr 分級詞表，點擊卡片 3D 翻轉。',
+        vocabTitle: '分級參考詞庫（選用 HSK 對照）',
+        vocabDesc: '採用開源 HSK 3.0 自動轉繁體，僅供字彙難度對照（未來規劃對接 TBCL）；道地台灣說法與發音請優先參考「情境句包」與「注音學習表」。',
         vocabPlaceholder: '篩選漢字、拼音或英文釋義…',
         reloadBtn: '重新載入',
         fcHeader: '3D 單字閃卡（點擊翻面）',
@@ -2739,7 +2739,7 @@
       },
       en: {
         appTitle: 'Learn Traditional Chinese',
-        appSubtitle: 'Live Open Data: Moedict, HSK 3.0 JSON, Hanzi Writer, pinyin-pro, OpenCC',
+        appSubtitle: 'Taiwan Mandarin & Daily Scenarios · Zhuyin, Moedict & Strokes',
         langBtn: '🌐 繁中',
         soundOn: '🔔 Sound',
         soundOff: '🔇 Mute',
@@ -2759,8 +2759,8 @@
         savedTitle: 'Saved Words (Local)',
         clearBtn: 'Clear',
         noSaved: 'No saved words yet. Click Save after looking up a word.',
-        vocabTitle: 'Open Graded Vocabulary (HSK 3.0 JSON)',
-        vocabDesc: 'Loaded live from GitHub / jsDelivr. Tap the card for a 3D flip.',
+        vocabTitle: 'Reference Wordlists (Optional HSK Cross-Reference)',
+        vocabDesc: 'Open-source HSK 3.0 converted to Traditional Chinese for difficulty reference only (TBCL planned). For authentic Taiwan phrasing & pronunciation, use Scenarios & Bopomofo.',
         vocabPlaceholder: 'Filter Hanzi, Pinyin, or English…',
         reloadBtn: 'Reload',
         fcHeader: '3D Flashcard (Tap to flip)',
@@ -3324,6 +3324,7 @@
       if (typeof refreshBopomofoI18n === 'function') refreshBopomofoI18n();
       if (typeof refreshScenariosI18n === 'function') refreshScenariosI18n();
       if (typeof refreshPracticeI18n === 'function') refreshPracticeI18n();
+      if (typeof syncCloudCopyByMode === 'function') syncCloudCopyByMode();
       if (typeof updateCloudSyncUI === 'function') updateCloudSyncUI();
       const wSub = document.getElementById('welcome-submit-btn');
       if (wSub && typeof welcomeAuthMode !== 'undefined') wSub.textContent = welcomeAuthMode === 'signin' ? t('welcomeSubmitSignin') : t('welcomeSubmit');
@@ -4976,6 +4977,29 @@
       return bestScore >= 0.85 ? best : null;
     }
 
+    function friendlyApiErrorMessage(err, source = 'ai') {
+      const raw = String((err && err.message) || err || '');
+      const isEn = uiLang === 'en';
+      if (/429|quota|rate|too many|limit/i.test(raw)) {
+        return isEn
+          ? `The free ${source === 'translate' ? 'translation' : 'AI'} service is temporarily busy (rate limit). Please wait a minute and try again, or type Chinese directly.`
+          : `免費${source === 'translate' ? '翻譯' : ' AI '}服務目前請求過多（已達暫時限流），請約 1 分鐘後再試，或直接輸入中文查詢。`;
+      }
+      if (/401|403|api[_ ]?key|invalid/i.test(raw)) {
+        return isEn
+          ? 'Your API key looks invalid or expired. Please check it in Settings → AI Tutor.'
+          : '你的 API Key 似乎無效或已過期，請到「設定 → AI 助教」重新確認。';
+      }
+      if (/abort|timeout|network|failed to fetch/i.test(raw)) {
+        return isEn
+          ? 'Connection timed out. Taiwan Scenarios & Bopomofo still work offline!'
+          : '連線逾時或網路不穩，網站沒有壞掉；離線時仍可使用「情境句包」與「注音學習表」。';
+      }
+      return isEn
+        ? `Temporarily unavailable (${raw}). Please try again in a moment.`
+        : `暫時無法完成請求（${raw}），請稍後再試。`;
+    }
+
     async function analyzeSentence() {
       const text = (document.getElementById('sentence-input').value || '').trim();
       const noteBox = document.getElementById('sentence-trans-note');
@@ -5046,10 +5070,12 @@
           });
         }
         renderSentenceAnalysis(zh);
-      } catch {
+      } catch (err) {
         clearTimeout(timer);
         if (myToken !== sentTransToken) return;
-        if (noteBox) noteBox.textContent = t('sentTransFail');
+        if (noteBox) {
+          noteBox.textContent = `${friendlyApiErrorMessage(err, 'translate')} ${uiLang === 'en' ? 'You can paste Chinese directly to analyze tones & Pinyin.' : '也可以直接貼上中文句子，立即分析聲調與拼音。'}`;
+        }
         renderSentenceAnalysis('');
       }
     }
@@ -8308,7 +8334,13 @@ Sentence: ${targetZh}`
       updateScenSubtitle();
     }
 
+    function ensureScenarioPacksReady() {
+      if (typeof DEFAULT_SCENARIO_PACKS !== 'undefined' && (!Array.isArray(scenarioPacks) || scenarioPacks.length === 0)) {
+        scenarioPacks = DEFAULT_SCENARIO_PACKS.slice();
+      }
+    }
     function renderScenarioCards() {
+      ensureScenarioPacksReady();
       const listEl = document.getElementById('scen-cards-list');
       const emptyEl = document.getElementById('scen-empty');
       if (!listEl) return;
@@ -8316,6 +8348,23 @@ Sentence: ${targetZh}`
       if (!items.length) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
+        emptyEl.innerHTML = `
+          <p class="mb-3">${esc(t('scenNoMatch'))}</p>
+          <button type="button" id="scen-reset-filter-btn" class="pressable px-3.5 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-semibold">
+            ${uiLang === 'en' ? 'Show All Built-in Sentences' : '顯示全部內建情境句子'}
+          </button>`;
+        const resetBtn = document.getElementById('scen-reset-filter-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            SoundFX.tap();
+            const qEl = document.getElementById('scen-search');
+            if (qEl) qEl.value = '';
+            scenActivePack = 'all';
+            scenActiveCat = 'all';
+            renderScenarioChips();
+            renderScenarioCards();
+          });
+        }
         return;
       }
       emptyEl.classList.add('hidden');
@@ -8483,11 +8532,14 @@ ${it.note}`;
             return;
           }
           if (!isAiConfigured()) {
-            showToast(t('setAiNeedKey'));
-            const sm = document.getElementById('settings-modal');
-            if (sm) {
-              sm.classList.remove('hidden');
-              setSettingsTab('ai');
+            if (st) {
+              st.className = 'p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900 space-y-2 leading-relaxed';
+              st.innerHTML = `<div>${uiLang === 'en' ? 'No AI API key configured yet. You can still browse and quiz all 280 built-in Taiwan scenario sentences for free!' : '尚未填寫自己的 AI API Key。沒有 Key 也能免費瀏覽與練習內建的 280 句台灣情境句包！'}</div><button type="button" id="scen-open-ai-settings-btn" class="pressable px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">${uiLang === 'en' ? 'Open AI Tutor Settings' : '前往設定 AI 助教'}</button>`;
+              const openBtn = document.getElementById('scen-open-ai-settings-btn');
+              if (openBtn) openBtn.addEventListener('click', () => {
+                const sm = document.getElementById('settings-modal');
+                if (sm) { sm.classList.remove('hidden'); setSettingsTab('ai'); }
+              });
             }
             return;
           }
@@ -8513,7 +8565,7 @@ Return ONLY valid JSON (no markdown, no explanation) in this exact schema:
             showToast(`${t('scenAiGenOk')} (+${n})`);
           } catch (err) {
             SoundFX.wrong();
-            setSt(`⚠ ${err.message || t('scenAiGenBadJson')}`, 'bg-red-50 border-red-200 text-red-900');
+            setSt(`⚠ ${friendlyApiErrorMessage(err, 'ai')}`, 'bg-red-50 border-red-200 text-red-900');
           } finally {
             btn.disabled = false;
           }
@@ -9413,6 +9465,8 @@ ${srcText}`, { maxTokens: 200, temperature: 0.1 });
     // ---------- Supabase Cloud Backup Architecture (Multi-user Ready) ----------
     // 站長設定區：請到 Supabase Project Settings -> API 填入以下兩個公開值
     // 注意：絕不可在此填入 service_role / secret key！
+    // 全域總開關：改成 false 即可一鍵切換成純本機模式（同步更新註冊、設定與說明文案）
+    const ENABLE_CLOUD_SYNC = true;
     const SUPABASE_URL = 'https://dnwyxurbrcanfwcqlzju.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_1RiXQ5RD4FUaLNuDSpSzGQ_36RZvkhl';
     const SUPABASE_BACKUP_TABLE = 'user_backups';
@@ -9425,7 +9479,17 @@ ${srcText}`, { maxTokens: 200, temperature: 0.1 });
     let cloudSyncInFlight = false;
 
     function isSupabaseConfigured() {
-      return /^https:\/\//i.test(SUPABASE_URL.trim()) && SUPABASE_ANON_KEY.trim().length > 10;
+      return ENABLE_CLOUD_SYNC && /^https:\/\//i.test(SUPABASE_URL.trim()) && SUPABASE_ANON_KEY.trim().length > 10;
+    }
+    function syncCloudCopyByMode() {
+      const on = isSupabaseConfigured();
+      const isEn = uiLang === 'en';
+      const subEl = document.querySelector('#welcome-modal [data-i18n="welcomeSub"]');
+      if (subEl) subEl.textContent = on ? t('welcomeSub') : (isEn ? 'Set up a local profile in this browser to track your notebook and daily goal.' : '建立本機學習檔案，在此瀏覽器記錄單字本與每日目標（無需伺服器）。');
+      const g1El = document.querySelector('#guide-modal [data-i18n="guideSec1Item1"]');
+      if (g1El) g1El.textContent = on ? t('guideSec1Item1') : (isEn ? 'Local-only mode: All data stays strictly in this browser. Export a JSON backup before switching devices.' : '純本機模式：資料僅保存在此瀏覽器，換裝置前請先匯出 JSON 備份。');
+      const cloudCard = document.getElementById('set-cloud-card');
+      if (cloudCard) cloudCard.classList.toggle('hidden', !ENABLE_CLOUD_SYNC);
     }
 
     function getCloudClient() {
